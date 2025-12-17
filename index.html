@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- SEO Оптимизация -->
+    <title>Бункер Онлайн — Полная версия игры (Генератор персонажей)</title>
+    <meta name="description" content="Бесплатный онлайн генератор для настольной игры Бункер. Все характеристики, спецкарты, катастрофы и публичный стол в одном приложении.">
+    <meta name="keywords" content="бункер онлайн, настольная игра бункер, генератор персонажей, играть в бункер с друзьями">
+    
+    <style>
+        :root {
+            --red: #e63946;
+            --dark-bg: #0a0a0a;
+            --card-bg: #161616;
+            --text-main: #f1f1f1;
+            --accent: #ffca28;
+            --blue: #3a86ff;
+            --border: #2d2d2d;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Рекламные блоки */
+        .ad-unit {
+            background: #000;
+            text-align: center;
+            color: #333;
+            font-size: 11px;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            min-height: 50px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-app {
+            flex: 1;
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--red);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin: 15px 0;
+            font-size: 2rem;
+            text-shadow: 0 0 10px rgba(230, 57, 70, 0.3);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Настройки входа */
+        .settings-label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--red);
+            height: 8px;
+            border-radius: 5px;
+            background: #333;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        .names-grid {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 5px;
+        }
+
+        .name-field {
+            background: #222;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 12px;
+            border-radius: 12px;
+            width: 100%;
+            margin-bottom: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .btn-main {
+            background: var(--red);
+            color: white;
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4);
+        }
+
+        /* Геймплей */
+        .disaster-info {
+            border-left: 5px solid var(--red);
+            padding-left: 15px;
+        }
+
+        .tabs-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding-bottom: 15px;
+            scrollbar-width: none;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+
+        .tab {
+            background: #222;
+            color: #666;
+            border: 1px solid #333;
+            padding: 10px 18px;
+            border-radius: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .tab.active {
+            background: var(--red);
+            color: white;
+            border-color: var(--red);
+        }
+
+        .traits-list {
+            position: relative;
+            min-height: 400px;
+        }
+
+        .trait-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #252525;
+        }
+
+        .trait-label { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .trait-val { font-size: 1.1rem; margin-top: 3px; font-weight: 500; }
+        .opened { color: var(--accent); }
+
+        .reveal-btn {
+            background: transparent;
+            border: 1px solid var(--blue);
+            color: var(--blue);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .mask {
+            position: absolute;
+            top: -20px; left: -20px; right: -20px; bottom: -20px;
+            background: #000;
+            z-index: 100;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Действия */
+        .actions-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .action-btn {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #ccc;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        /* Общий стол */
+        .public-table {
+            background: #050505;
+            border: 2px solid var(--blue);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .player-row {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 15px;
+        }
+
+        .player-title {
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #111;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin: 3px;
+            border: 1px solid #222;
+        }
+
+        .hidden { display: none !important; }
+        footer { text-align: center; padding: 40px 0; color: #333; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div class="ad-unit">Место для вашей рекламы (Верх)</div>
+
+    <div class="main-app">
+        <h1>☢️ БУНКЕР</h1>
+
+        <!-- ЭКРАН НАСТРОЕК -->
+        <div id="setup-view">
+            <div class="card">
+                <label class="settings-label">Количество игроков: <span id="p-count-text">6</span></label>
+                <input type="range" min="2" max="16" value="6" id="p-range" oninput="updatePlayers(this.value)">
+                
+                <div id="names-container" class="names-grid"></div>
+                
+                <button class="btn-main" onclick="startGeneration()">Начать выживание</button>
+            </div>
+        </div>
+
+        <!-- ЭКРАН ИГРЫ -->
+        <div id="game-view" class="hidden">
+            <!-- Катастрофа -->
+            <div class="card disaster-info">
+                <div id="d-title" style="color:var(--red); font-weight:bold; text-transform:uppercase; font-size:1.2rem;"></div>
+                <p id="d-desc" style="margin: 10px 0; line-height:1.5; font-size: 0.95rem;"></p>
+                <div id="b-info" style="background:#000; padding:12px; border-radius:10px; font-size:0.85rem; color:#999; border:1px solid #222;"></div>
+                <div id="b-secret" class="hidden" style="margin-top:10px; color:var(--accent); font-weight:bold; text-align:center; padding:10px; border:1px dashed var(--accent);"></div>
+            </div>
+
+            <!-- Вкладки -->
+            <div class="tabs-container" id="player-tabs"></div>
+
+            <!-- Персонаж -->
+            <div class="card traits-list" style="position:relative;">
+                <div id="player-mask" class="mask">
+                    <div style="font-size: 4rem; margin-bottom:10px;">👤</div>
+                    <h2 id="mask-player-name">Игрок</h2>
+                    <p style="color:#555; padding:0 30px;">Передайте устройство этому игроку и нажмите кнопку ниже</p>
+                    <button class="btn-main" style="width:auto; padding: 15px 40px;" onclick="togglePrivacy(false)">Открыть карту</button>
+                </div>
+
+                <div id="traits-render"></div>
+
+                <div class="actions-box">
+                    <button class="action-btn" onclick="reroll('Профессия')">Замена Профессии</button>
+                    <button class="action-btn" onclick="reroll('Здоровье')">Замена Здоровья</button>
+                    <button class="action-btn" onclick="reroll('Багаж')">Замена Багажа</button>
+                    <button class="action-btn" onclick="heal()">Лечение</button>
+                    <button class="action-btn" style="color:var(--accent)" onclick="showBunkerSecret()">Секрет Бункера</button>
+                    <button class="action-btn" style="color:var(--red)" onclick="rerollDisaster()">Новая Катастрофа</button>
+                </div>
+
+                <button class="btn-main" style="background:#222; margin-top:20px; box-shadow:none;" onclick="togglePrivacy(true)">🔒 Скрыть для передачи</button>
+            </div>
+
+            <!-- Публичный стол -->
+            <div class="public-table">
+                <div style="text-align:center; color:var(--blue); font-weight:bold; margin-bottom:15px; letter-spacing:1px;">🏛 ПУБЛИЧНЫЙ СТОЛ</div>
+                <div id="public-list"></div>
+            </div>
+
+            <button onclick="location.reload()" style="background:none; border:none; color:#444; width:100%; margin:40px 0; cursor:pointer; text-decoration:underline;">Завершить игру и выйти</button>
+        </div>
+    </div>
+
+    <div class="ad-unit" style="position:sticky; bottom:0; border-top:1px solid var(--border);">Место для вашей рекламы (Низ)</div>
+
+    <footer>
+        <p>Бункер Максимальное Издание © 2025</p>
+    </footer>
+
+<script>
+// ОБШИРНАЯ БАЗА ДАННЫХ
+const DB = {
+    disasters: [
+        {t: "Ядерный взрыв", d: "Мир превратился в радиоактивную пустыню. Облака пепла закрыли солнце на годы.", b: "Запас консервов на 10 лет, мощная система фильтрации воздуха."},
+        {t: "Зомби-пандемия", d: "Неизвестный вирус за считанные дни превратил большую часть населения в агрессивных монстров.", b: "Укрепленные герметичные двери, арсенал оружия, медикаменты."},
+        {t: "Глобальное похолодание", d: "Средняя температура на планете упала до -60°C. Океаны промерзли до дна.", b: "Геотермальное отопление, теплицы для выращивания овощей."},
+        {t: "Инопланетная интервенция", d: "Внеземная цивилизация начала терраформирование Земли, истребляя людей.", b: "Подземная база с системой маскировки от радаров пришельцев."},
+        {t: "Всемирный потоп", d: "Ледники растаяли мгновенно. 95% суши находится под водой.", b: "Автономное плавучее убежище с запасом пресной воды."}
+    ],
+    secrets: ["Очистка воды выйдет из строя через полгода", "В бункере спрятано золото на миллионы", "Один из отсеков заблокирован с секретным грузом", "Двери бункера нельзя открыть изнутри"],
+    profs: ["Хирург", "Инженер", "Военный спецназовец", "Повар-технолог", "Ученый-биолог", "Фермер", "Программист", "Электрик", "Пилот", "Слесарь", "Учитель выживания", "Священник", "Адвокат", "Археолог", "Ветеринар", "Химик"],
+    health: ["Абсолютно здоров", "Астма", "Легкая близорукость", "Дальтонизм", "Диабет 1-й степени", "Бессонница", "Хронический гастрит", "Склонность к панике", "Аллергия на пыль"],
+    bio: ["Мужчина, 25 лет", "Женщина, 30 лет", "Мужчина, 45 лет", "Женщина, 22 года", "Мужчина, 55 лет", "Женщина, 19 лет", "Мужчина, 38 лет", "Женщина, 27 лет"],
+    hobbies: ["Бокс", "Игра на гитаре", "Охота и рыбалка", "Йога", "Ремонт электроники", "Шахматы", "Альпинизм", "Рисование", "Паркур"],
+    items: ["Аптечка", "Охотничий нож", "Рация дальнего действия", "Фонарь на солнечных батареях", "Топор", "Мешок крупы (20кг)", "Пистолет (3 патрона)", "Компас", "Веревка (50м)", "Зажигалка"],
+    facts: ["Знает 5 языков", "Служил в горячих точках", "Мастер спорта по стрельбе", "Умеет гнать спирт", "Фотографическая память", "Никогда не болел простудой"],
+    specs: ["Смена Профессии", "Обмен Багажом с соседом", "Вылечить болезнь", "Смена Катастрофы", "Узнать факт о бункере", "Право второго голоса"]
+};
+
+let players = [];
+let currentIdx = 0;
+
+// Обновление полей ввода имен
+function updatePlayers(val) {
+    document.getElementById('p-count-text').innerText = val;
+    const container = document.getElementById('names-container');
+    const currentCount = container.children.length;
+    
+    if (val > currentCount) {
+        for (let i = currentCount; i < val; i++) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'name-field';
+            input.placeholder = `Имя игрока ${i + 1}`;
+            input.value = `Игрок ${i + 1}`;
+            container.appendChild(input);
+        }
+    } else {
+        for (let i = currentCount; i > val; i--) {
+            container.removeChild(container.lastChild);
+        }
+    }
+}
+
+// Инициализация (6 по умолчанию)
+updatePlayers(6);
+
+// Старт игры
+function startGeneration() {
+    const nameInputs = document.querySelectorAll('.name-field');
+    const names = Array.from(nameInputs).map(i => i.value || "Выживший");
+    
+    // Генерация катастрофы
+    const disaster = DB.disasters[Math.floor(Math.random() * DB.disasters.length)];
+    document.getElementById('d-title').innerText = disaster.t;
+    document.getElementById('d-desc').innerText = disaster.d;
+    document.getElementById('b-info').innerText = "В БУНКЕРЕ: " + disaster.b;
+    document.getElementById('b-secret').innerText = "🤫 СЕКРЕТ БУНКЕРА: " + DB.secrets[Math.floor(Math.random() * DB.secrets.length)];
+
+    // Генерация игроков
+    players = names.map(n => ({
+        name: n,
+        traits: [
+            {l: "Профессия", v: DB.profs[Math.floor(Math.random()*DB.profs.length)], open: false},
+            {l: "Биология", v: DB.bio[Math.floor(Math.random()*DB.bio.length)], open: false},
+            {l: "Здоровье", v: DB.health[Math.floor(Math.random()*DB.health.length)], open: false},
+            {l: "Хобби", v: DB.hobbies[Math.floor(Math.random()*DB.hobbies.length)], open: false},
+            {l: "Багаж", v: DB.items[Math.floor(Math.random()*DB.items.length)], open: false},
+            {l: "Факт о герое", v: DB.facts[Math.floor(Math.random()*DB.facts.length)], open: false},
+            {l: "Спецкарта", v: DB.specs[Math.floor(Math.random()*DB.specs.length)], open: true, isSpec: true}
+        ]
+    }));
+
+    document.getElementById('setup-view').classList.add('hidden');
+    document.getElementById('game-view').classList.remove('hidden');
+    renderTabs();
+    selectPlayer(0);
+    updatePublicTable();
+}
+
+function renderTabs() {
+    const container = document.getElementById('player-tabs');
+    container.innerHTML = players.map((p, i) => `<div class="tab" onclick="selectPlayer(${i})">${p.name}</div>`).join('');
+}
+
+function selectPlayer(idx) {
+    currentIdx = idx;
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach((t, i) => t.classList.toggle('active', i === idx));
+    document.getElementById('mask-player-name').innerText = players[idx].name;
+    renderTraits();
+    togglePrivacy(true);
+}
+
+function renderTraits() {
+    const p = players[currentIdx];
+    const container = document.getElementById('traits-render');
+    container.innerHTML = `<h2 style="margin:0 0 15px 0; color:var(--red);">${p.name}</h2>` + 
+        p.traits.map((t, i) => `
+            <div class="trait-item">
+                <div>
+                    <div class="trait-label">${t.l}</div>
+                    <div class="trait-val ${t.open ? 'opened' : ''}">${t.v}</div>
+                </div>
+                ${!t.isSpec ? `<button class="reveal-btn" ${t.open ? 'disabled' : ''} onclick="revealTrait(${i})">${t.open ? 'Вскрыто' : 'Вскрыть'}</button>` : ''}
+            </div>
+        `).join('');
+}
+
+function revealTrait(idx) {
+    players[currentIdx].traits[idx].open = true;
+    renderTraits();
+    updatePublicTable();
+}
+
+function togglePrivacy(show) {
+    document.getElementById('player-mask').classList.toggle('hidden', !show);
+}
+
+function updatePublicTable() {
+    const container = document.getElementById('public-list');
+    const listHtml = players.map(p => {
+        const openedTraits = p.traits.filter(t => t.open && !t.isSpec);
+        if (openedTraits.length === 0) return '';
+        return `
+            <div class="player-row">
+                <span class="player-title">${p.name}</span>
+                ${openedTraits.map(t => `<span class="tag"><b>${t.l}:</b> ${t.v}</span>`).join('')}
+            </div>
+        `;
+    }).join('');
+    container.innerHTML = listHtml || '<div style="text-align:center; opacity:0.3; padding:20px;">Пока никто не открыл свои карты</div>';
+}
+
+// СПЕЦ ДЕЙСТВИЯ
+function reroll(label) {
+    const idx = players[currentIdx].traits.findIndex(t => t.l === label);
+    const pool = label === "Профессия" ? DB.profs : (label === "Здоровье" ? DB.health : DB.items);
+    players[currentIdx].traits[idx].v = pool[Math.floor(Math.random() * pool.length)];
+    players[currentIdx].traits[idx].open = false;
+    renderTraits();
+    updatePublicTable();
+}
+
+function heal() {
+    const idx = players[currentIdx].traits.findIndex(t => t.l === "Здоровье");
+    players[currentIdx].traits[idx].v = "Абсолютно здоров (Исцелено)";
+    renderTraits();
+    updatePublicTable();
+}
+
+function showBunkerSecret() {
+    document.getElementById('b-secret').classList.remove('hidden');
+}
+
+function rerollDisaster() {
+    const d = DB.disasters[Math.floor(Math.random() * DB.disasters.length)];
+    document.getElementById('d-title').innerText = d.t + " (ИЗМЕНЕНО)";
+    document.getElementById('d-desc').innerText = d.d;
+}
+</script>
+
+</body>
+</html>
