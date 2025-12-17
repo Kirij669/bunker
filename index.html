@@ -9,6 +9,10 @@
     <meta name="description" content="Бесплатный онлайн генератор для настольной игры Бункер. Все характеристики, спецкарты, катастрофы и публичный стол в одном приложении.">
     <meta name="keywords" content="бункер онлайн, настольная игра бункер, генератор персонажей, играть в бункер с друзьями">
     
+    <!-- Yandex.RTB SDK -->
+    <script>window.yaContextCb=window.yaContextCb||[]</script>
+    <script src="https://yandex.ru/ads/system/context.js" async></script>
+
     <style>
         :root {
             --red: #e63946;
@@ -32,16 +36,15 @@
         }
 
         /* Рекламные блоки */
-        .ad-unit {
+        .ad-container {
             background: #000;
             text-align: center;
-            color: #333;
-            font-size: 11px;
-            padding: 10px;
+            min-height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             border-bottom: 1px solid var(--border);
-            min-height: 50px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            overflow: hidden;
         }
 
         .main-app {
@@ -249,12 +252,23 @@
         }
 
         .hidden { display: none !important; }
-        footer { text-align: center; padding: 40px 0; color: #333; font-size: 0.8rem; }
+        footer { text-align: center; padding: 20px 0; color: #444; font-size: 0.8rem; }
     </style>
 </head>
 <body>
 
-    <div class="ad-unit">Место для вашей рекламы (Верх)</div>
+    <!-- РЕКЛАМА ВЕРХ -->
+    <div class="ad-container">
+        <div id="yandex_rtb_R-A-18068802-1-top"></div>
+        <script>
+            window.yaContextCb.push(() => {
+                Ya.Context.AdvManager.render({
+                    "blockId": "R-A-18068802-1",
+                    "renderTo": "yandex_rtb_R-A-18068802-1-top"
+                })
+            })
+        </script>
+    </div>
 
     <div class="main-app">
         <h1>☢️ БУНКЕР</h1>
@@ -279,6 +293,19 @@
                 <p id="d-desc" style="margin: 10px 0; line-height:1.5; font-size: 0.95rem;"></p>
                 <div id="b-info" style="background:#000; padding:12px; border-radius:10px; font-size:0.85rem; color:#999; border:1px solid #222;"></div>
                 <div id="b-secret" class="hidden" style="margin-top:10px; color:var(--accent); font-weight:bold; text-align:center; padding:10px; border:1px dashed var(--accent);"></div>
+            </div>
+
+            <!-- РЕКЛАМА ВНУТРИ ИГРЫ -->
+            <div class="ad-container" style="margin-bottom: 20px; border-radius: 15px; border: 1px solid var(--border);">
+                <div id="yandex_rtb_R-A-18068802-1-middle"></div>
+                <script>
+                    window.yaContextCb.push(() => {
+                        Ya.Context.AdvManager.render({
+                            "blockId": "R-A-18068802-1",
+                            "renderTo": "yandex_rtb_R-A-18068802-1-middle"
+                        })
+                    })
+                </script>
             </div>
 
             <!-- Вкладки -->
@@ -317,7 +344,18 @@
         </div>
     </div>
 
-    <div class="ad-unit" style="position:sticky; bottom:0; border-top:1px solid var(--border);">Место для вашей рекламы (Низ)</div>
+    <!-- РЕКЛАМА НИЗ (Липкая) -->
+    <div class="ad-container" style="position:sticky; bottom:0; border-top:1px solid var(--border); border-bottom: none; z-index: 1000;">
+        <div id="yandex_rtb_R-A-18068802-1-bottom"></div>
+        <script>
+            window.yaContextCb.push(() => {
+                Ya.Context.AdvManager.render({
+                    "blockId": "R-A-18068802-1",
+                    "renderTo": "yandex_rtb_R-A-18068802-1-bottom"
+                })
+            })
+        </script>
+    </div>
 
     <footer>
         <p>Бункер Максимальное Издание © 2025</p>
@@ -346,7 +384,6 @@ const DB = {
 let players = [];
 let currentIdx = 0;
 
-// Обновление полей ввода имен
 function updatePlayers(val) {
     document.getElementById('p-count-text').innerText = val;
     const container = document.getElementById('names-container');
@@ -368,22 +405,18 @@ function updatePlayers(val) {
     }
 }
 
-// Инициализация (6 по умолчанию)
 updatePlayers(6);
 
-// Старт игры
 function startGeneration() {
     const nameInputs = document.querySelectorAll('.name-field');
     const names = Array.from(nameInputs).map(i => i.value || "Выживший");
     
-    // Генерация катастрофы
     const disaster = DB.disasters[Math.floor(Math.random() * DB.disasters.length)];
     document.getElementById('d-title').innerText = disaster.t;
     document.getElementById('d-desc').innerText = disaster.d;
     document.getElementById('b-info').innerText = "В БУНКЕРЕ: " + disaster.b;
     document.getElementById('b-secret').innerText = "🤫 СЕКРЕТ БУНКЕРА: " + DB.secrets[Math.floor(Math.random() * DB.secrets.length)];
 
-    // Генерация игроков
     players = names.map(n => ({
         name: n,
         traits: [
@@ -458,7 +491,6 @@ function updatePublicTable() {
     container.innerHTML = listHtml || '<div style="text-align:center; opacity:0.3; padding:20px;">Пока никто не открыл свои карты</div>';
 }
 
-// СПЕЦ ДЕЙСТВИЯ
 function reroll(label) {
     const idx = players[currentIdx].traits.findIndex(t => t.l === label);
     const pool = label === "Профессия" ? DB.profs : (label === "Здоровье" ? DB.health : DB.items);
